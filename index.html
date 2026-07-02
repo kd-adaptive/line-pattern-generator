@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Pattern Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        #canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        .controls {
+            width: 280px;
+            padding: 20px;
+            background: #1a1a1a;
+            overflow-y: auto;
+            border-right: 1px solid #333;
+        }
+
+        .controls h2 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #999;
+        }
+
+        .control-value {
+            font-weight: 600;
+            color: #0ff;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            background: #333;
+            border: none;
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #0ff;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #0ff;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 6px 8px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 3px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 12px;
+            background: #0ff;
+            color: #000;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        button:active {
+            opacity: 0.6;
+        }
+
+        .divider {
+            height: 1px;
+            background: #333;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h2>Pattern</h2>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Lines</span>
+                <span class="control-value" id="lineCountVal">45</span>
+            </div>
+            <input type="range" id="lineCount" min="5" max="150" value="45">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Amplitude</span>
+                <span class="control-value" id="amplitudeVal">35</span>
+            </div>
+            <input type="range" id="amplitude" min="-80" max="80" value="35">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Frequency</span>
+                <span class="control-value" id="frequencyVal">0.015</span>
+            </div>
+            <input type="range" id="frequency" min="-0.05" max="0.05" value="0.015" step="0.001">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Complexity</span>
+                <span class="control-value" id="complexityVal">1.2</span>
+            </div>
+            <input type="range" id="complexity" min="-3" max="3" value="1.2" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Line Width</span>
+                <span class="control-value" id="lineWidthVal">1.5</span>
+            </div>
+            <input type="range" id="lineWidth" min="0.1" max="5" value="1.5" step="0.1">
+        </div>
+
+        <h2 style="margin-top: 25px;">Topography</h2>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Ridge Strength</span>
+                <span class="control-value" id="ridgeStrengthVal">0.5</span>
+            </div>
+            <input type="range" id="ridgeStrength" min="0" max="1" value="0.5" step="0.05">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Octaves</span>
+                <span class="control-value" id="octavesVal">3</span>
+            </div>
+            <input type="range" id="octaves" min="0" max="8" value="3" step="1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Lacunarity</span>
+                <span class="control-value" id="lacunarityVal">2.1</span>
+            </div>
+            <input type="range" id="lacunarity" min="1" max="4" value="2.1" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Persistence</span>
+                <span class="control-value" id="persistenceVal">0.55</span>
+            </div>
+            <input type="range" id="persistence" min="0" max="1" value="0.55" step="0.05">
+        </div>
+
+        <h2 style="margin-top: 25px;">3D & Perspective</h2>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Perspective Tilt</span>
+                <span class="control-value" id="perspectiveTiltVal">0</span>
+            </div>
+            <input type="range" id="perspectiveTilt" min="-90" max="90" value="0" step="5">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Radial Distort</span>
+                <span class="control-value" id="radialDistortVal">0</span>
+            </div>
+            <input type="range" id="radialDistort" min="-1" max="1" value="0" step="0.05">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Contour Bands</span>
+                <span class="control-value" id="contourBandsVal">0</span>
+            </div>
+            <input type="range" id="contourBands" min="0" max="30" value="0" step="1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Ridge Spacing</span>
+                <span class="control-value" id="ridgeSpacingVal">1</span>
+            </div>
+            <input type="range" id="ridgeSpacing" min="-3" max="3" value="1" step="0.1">
+        </div>
+
+        <h2 style="margin-top: 25px;">Localized Features</h2>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Feature Count</span>
+                <span class="control-value" id="featureCountVal">0</span>
+            </div>
+            <input type="range" id="featureCount" min="0" max="12" value="0" step="1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Feature Strength</span>
+                <span class="control-value" id="featureStrengthVal">0.8</span>
+            </div>
+            <input type="range" id="featureStrength" min="-2" max="2" value="0.8" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Feature Radius</span>
+                <span class="control-value" id="featureRadiusVal">0.15</span>
+            </div>
+            <input type="range" id="featureRadius" min="0.05" max="0.5" value="0.15" step="0.02">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Feature Sharpness</span>
+                <span class="control-value" id="featureSharpnessVal">2</span>
+            </div>
+            <input type="range" id="featureSharpness" min="0.5" max="5" value="2" step="0.25">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Feature Height</span>
+                <span class="control-value" id="featureHeightVal">1</span>
+            </div>
+            <input type="range" id="featureHeight" min="-6" max="6" value="1" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Shape Variety</span>
+                <span class="control-value" id="shapeVarietyVal">1</span>
+            </div>
+            <input type="range" id="shapeVariety" min="0" max="1" value="1" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Feature Scale</span>
+                <span class="control-value" id="featureScaleVal">1</span>
+            </div>
+            <input type="range" id="featureScale" min="0.3" max="4" value="1" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Shape Prominence</span>
+                <span class="control-value" id="shapeProminenceVal">1</span>
+            </div>
+            <input type="range" id="shapeProminence" min="0" max="2" value="1" step="0.1">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Shape Uniformity</span>
+                <span class="control-value" id="shapeUniformityVal">0.5</span>
+            </div>
+            <input type="range" id="shapeUniformity" min="0" max="1" value="0.5" step="0.1">
+        </div>
+
+        <h2 style="margin-top: 25px;">Feature Position</h2>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Horizontal Offset</span>
+                <span class="control-value" id="featureOffsetXVal">0</span>
+            </div>
+            <input type="range" id="featureOffsetX" min="-0.5" max="0.5" value="0" step="0.05">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Vertical Offset</span>
+                <span class="control-value" id="featureOffsetYVal">0</span>
+            </div>
+            <input type="range" id="featureOffsetY" min="-0.5" max="0.5" value="0" step="0.05">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="control-group">
+            <div class="control-label">Seed</div>
+            <input type="number" id="seed" value="42">
+        </div>
+
+        <div class="button-group">
+            <button onclick="randomizeSeed()">Randomize</button>
+            <button onclick="downloadPattern()">PNG</button>
+            <button onclick="downloadSVG()">SVG</button>
+        </div>
+
+        <div class="button-group">
+            <button onclick="resetToDefaults()" style="background: #ff6b6b; flex: 1;">Reset</button>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script>
+        let params = {
+            lineCount: 45,
+            amplitude: 35,
+            frequency: 0.015,
+            complexity: 1.2,
+            lineWidth: 1.5,
+            seed: 42,
+            ridgeStrength: 0.5,
+            octaves: 3,
+            lacunarity: 2.1,
+            persistence: 0.55,
+            perspectiveTilt: 0,
+            radialDistort: 0,
+            contourBands: 0,
+            ridgeSpacing: 1,
+            featureCount: 0,
+            featureStrength: 0.8,
+            featureRadius: 0.15,
+            featureSharpness: 2,
+            featureHeight: 1,
+            shapeVariety: 1,
+            featureScale: 1,
+            shapeProminence: 1,
+            shapeUniformity: 0.5,
+            featureOffsetX: 0,
+            featureOffsetY: 0
+        };
+
+        let featurePositions = [];
+
+        const shapeTypes = ['peak', 'valley', 'dome', 'crater', 'ridge', 'spiral', 'wave', 'pillar', 'volcano', 'plateau', 'saddle', 'vortex', 'cone'];
+
+        function seededRandom(seed) {
+            const x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function noise(x, y, seed) {
+            const n = Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453;
+            return n - Math.floor(n);
+        }
+
+        function smoothstep(t) {
+            return t * t * (3 - 2 * t);
+        }
+
+        function perlin(x, y, seed) {
+            const xi = Math.floor(x);
+            const yi = Math.floor(y);
+            const xf = x - xi;
+            const yf = y - yi;
+
+            const u = smoothstep(xf);
+            const v = smoothstep(yf);
+
+            const n00 = noise(xi, yi, seed);
+            const n10 = noise(xi + 1, yi, seed);
+            const n01 = noise(xi, yi + 1, seed);
+            const n11 = noise(xi + 1, yi + 1, seed);
+
+            const nx0 = n00 * (1 - u) + n10 * u;
+            const nx1 = n01 * (1 - u) + n11 * u;
+            return nx0 * (1 - v) + nx1 * v;
+        }
+
+        function fbm(x, y, seed, octaves, lacunarity, persistence) {
+            let value = 0;
+            let amplitude = 1;
+            let frequency = 1;
+            let maxValue = 0;
+
+            for (let i = 0; i < octaves; i++) {
+                value += amplitude * perlin(x * frequency, y * frequency, seed + i);
+                maxValue += amplitude;
+                amplitude *= persistence;
+                frequency *= lacunarity;
+            }
+
+            return value / maxValue;
+        }
+
+        function ridge(n) {
+            n = Math.abs(n);
+            return 1 - n;
+        }
+
+        function generateFeatures(count, seed, shapeVariety, shapeUniformity) {
+            const features = [];
+
+            let uniformShape = null;
+            if (shapeUniformity > 0.5) {
+                const typeIndex = Math.floor(seededRandom(seed + 9999) * shapeTypes.length);
+                uniformShape = shapeTypes[typeIndex];
+            }
+
+            for (let i = 0; i < count; i++) {
+                const x = seededRandom(seed + i * 100) * 0.8 + 0.1;
+                const y = seededRandom(seed + i * 100 + 50) * 0.8 + 0.1;
+
+                let type;
+                const uniformChance = seededRandom(seed + i * 100 + 1000);
+
+                if (uniformChance < shapeUniformity && uniformShape) {
+                    type = uniformShape;
+                } else {
+                    if (shapeVariety > 0.5) {
+                        const typeIndex = Math.floor(seededRandom(seed + i * 100 + 200) * shapeTypes.length);
+                        type = shapeTypes[typeIndex];
+                    } else {
+                        type = seededRandom(seed + i * 100 + 200) > 0.5 ? 'peak' : 'valley';
+                    }
+                }
+
+                const rotation = seededRandom(seed + i * 100 + 300) * Math.PI * 2;
+                const distortion = seededRandom(seed + i * 100 + 400);
+
+                features.push({ x, y, type, rotation, distortion });
+            }
+            return features;
+        }
+
+        function getShapeInfluence(shape, dist, radius, sharpness, height, distortion, prominence) {
+            if (Math.abs(radius) < 0.01) return 0;
+
+            const normalizedDist = Math.abs(dist / radius);
+            if (normalizedDist > 1) return 0;
+
+            const baseFalloff = Math.pow(Math.max(0, 1 - normalizedDist), Math.abs(sharpness) || 1);
+            const prom = prominence !== undefined ? Math.max(0.5, prominence) : 1;
+
+            let influence = 0;
+
+            switch(shape) {
+                case 'peak':
+                    influence = baseFalloff * height * prom;
+                    const peakRipple = Math.sin(normalizedDist * Math.PI * 2) * 0.1 * baseFalloff;
+                    influence += peakRipple * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'valley':
+                    influence = -baseFalloff * height * prom;
+                    const valleyRipple = Math.sin(normalizedDist * Math.PI * 2) * 0.1 * baseFalloff;
+                    influence -= valleyRipple * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'dome':
+                    const domeCurve = Math.sin(normalizedDist * Math.PI) * baseFalloff;
+                    influence = domeCurve * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI * 3) * 0.15 * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'crater':
+                    const craterCurve = -Math.sin(normalizedDist * Math.PI) * baseFalloff;
+                    influence = craterCurve * height * prom;
+                    influence -= Math.sin(normalizedDist * Math.PI * 3) * 0.15 * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'ridge':
+                    influence = Math.cos(normalizedDist * Math.PI) * baseFalloff * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI * 4) * 0.08 * height;
+                    break;
+
+                case 'spiral':
+                    const spiralTwist = Math.sin(normalizedDist * Math.PI * 4 + distortion * Math.PI * 6);
+                    influence = spiralTwist * baseFalloff * height * prom;
+                    influence += Math.cos(normalizedDist * Math.PI * 2) * 0.12 * baseFalloff * height;
+                    break;
+
+                case 'wave':
+                    const wavePattern = Math.sin(normalizedDist * Math.PI * 2) * Math.cos(normalizedDist * Math.PI);
+                    influence = wavePattern * baseFalloff * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI * 5) * 0.1 * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'pillar':
+                    const pillarWidth = 0.3;
+                    const pillarFalloff = normalizedDist < pillarWidth ?
+                        Math.pow(1 - (normalizedDist / pillarWidth), 2) :
+                        Math.pow(Math.max(0, 1 - normalizedDist), Math.abs(sharpness) || 1) * 0.3;
+                    influence = pillarFalloff * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI * 3) * 0.1 * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'volcano':
+                    const volcanoRing = Math.sin(normalizedDist * Math.PI) * Math.pow(baseFalloff, 1.5);
+                    influence = volcanoRing * height * prom;
+                    const volcanoCore = -Math.sin(normalizedDist * Math.PI * 3) * 0.2 * height * (normalizedDist < 0.4 ? 1 : 0);
+                    influence += volcanoCore * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'plateau':
+                    const plateauTop = 0.25;
+                    const plateauFall = normalizedDist < plateauTop ? 1 : Math.pow(1 - normalizedDist, 3);
+                    influence = plateauFall * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI * 2) * 0.08 * height;
+                    break;
+
+                case 'saddle':
+                    const saddleCurve = Math.sin(normalizedDist * Math.PI * 2) * baseFalloff;
+                    influence = saddleCurve * height * prom;
+                    influence += Math.cos(normalizedDist * Math.PI) * 0.15 * height * Math.max(0, prom - 0.5);
+                    break;
+
+                case 'vortex':
+                    const vortexSpiral = Math.sin(normalizedDist * Math.PI * 6 + distortion * Math.PI * 8);
+                    influence = vortexSpiral * baseFalloff * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI) * 0.2 * baseFalloff * height;
+                    break;
+
+                case 'cone':
+                    influence = Math.pow(baseFalloff, 0.7) * height * prom;
+                    influence += Math.sin(normalizedDist * Math.PI) * 0.12 * height * Math.max(0, prom - 0.5);
+                    break;
+
+                default:
+                    influence = baseFalloff * height;
+            }
+
+            return influence;
+        }
+
+        function getFeatureInfluence(x, y, features, radius, sharpness, height, shapeVariety, featureScale, prominence, offsetX, offsetY) {
+            let influence = 0;
+            for (const feature of features) {
+                const featureX = feature.x + (offsetX || 0);
+                const featureY = feature.y + (offsetY || 0);
+                const dx = x - featureX;
+                const dy = y - featureY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const scaledRadius = Math.abs(radius) * featureScale;
+                const actualRadius = scaledRadius;
+
+                if (dist < actualRadius || actualRadius < 0.01) {
+                    const shapeInfluence = getShapeInfluence(feature.type, dist, radius * featureScale, sharpness, height, feature.distortion, prominence);
+                    influence += shapeInfluence;
+                }
+            }
+            return influence;
+        }
+
+        function sketch(p) {
+            p.setup = function() {
+                const container = document.getElementById('canvas-container');
+                let w = container.clientWidth;
+                let h = Math.round(w / 16 * 9);
+
+                if (h > container.clientHeight) {
+                    h = container.clientHeight;
+                    w = Math.round(h / 9 * 16);
+                }
+
+                p.createCanvas(w, h);
+                p.noFill();
+                p.strokeWeight(params.lineWidth);
+                p.stroke(255);
+            };
+
+            p.draw = function() {
+                p.background(0);
+                p.stroke(255);
+                const seed = params.seed;
+
+                featurePositions = generateFeatures(params.featureCount, seed, params.shapeVariety, params.shapeUniformity);
+
+                const topoData = [];
+                const spacing = 3;
+
+                for (let ix = 0; ix < p.width; ix += spacing) {
+                    topoData[ix] = [];
+                    for (let iy = 0; iy < p.height; iy += spacing) {
+                        let normX = ix / p.width;
+                        let normY = iy / p.height;
+
+                        let fbmVal = fbm(normX * 3, normY * 3, seed, params.octaves, params.lacunarity, params.persistence);
+
+                        if (params.ridgeStrength > 0) {
+                            fbmVal = fbmVal * (1 - params.ridgeStrength) + ridge(fbmVal - 0.5) * params.ridgeStrength;
+                        }
+
+                        topoData[ix][iy] = fbmVal;
+                    }
+                }
+
+                const lineHeight = p.height / params.lineCount;
+
+                for (let i = 0; i < params.lineCount; i++) {
+                    p.strokeWeight(params.lineWidth);
+                    p.beginShape();
+
+                    let baseY = i * lineHeight;
+                    const lineProgress = i / params.lineCount;
+
+                    if (params.featureCount > 0) {
+                        for (const feature of featurePositions) {
+                            const featureY = feature.y + params.featureOffsetY;
+                            const distFromFeature = Math.abs(lineProgress - featureY);
+                            const scaledRadius = Math.abs(params.featureRadius) * params.featureScale;
+                            if (distFromFeature < scaledRadius || scaledRadius < 0.01) {
+                                const influence = getFeatureInfluence(0.5, lineProgress, [feature], params.featureRadius, params.featureSharpness, params.featureHeight, params.shapeVariety, params.featureScale, params.shapeProminence, params.featureOffsetX, params.featureOffsetY);
+                                baseY += influence * params.featureStrength * lineHeight * 0.5;
+                            }
+                        }
+                    }
+
+                    for (let x = 0; x <= p.width; x += 2) {
+                        let y = baseY;
+                        const normX = x / p.width;
+
+                        if (params.featureCount > 0) {
+                            const featureInfluence = getFeatureInfluence(normX, lineProgress, featurePositions, params.featureRadius, params.featureSharpness, params.featureHeight, params.shapeVariety, params.featureScale, params.shapeProminence, params.featureOffsetX, params.featureOffsetY);
+                            y += featureInfluence * params.featureStrength * 40;
+                        }
+
+                        if (params.octaves > 0) {
+                            const distortion = fbm(normX * 5, lineProgress * 3, seed, params.octaves, params.lacunarity, params.persistence);
+                            y += (distortion - 0.5) * params.amplitude * 2;
+                        }
+
+                        if (params.amplitude > 0) {
+                            const wave = Math.sin(x * params.frequency + i * params.complexity + seed) * params.amplitude;
+                            y += wave;
+                        }
+
+                        if (params.perspectiveTilt !== 0) {
+                            const tiltFactor = (lineProgress - 0.5) * (params.perspectiveTilt / 90);
+                            const tiltedX = x + tiltFactor * p.width * 0.2;
+                            p.vertex(tiltedX, y);
+                        } else {
+                            p.vertex(x, y);
+                        }
+                    }
+
+                    p.endShape();
+                }
+
+                if (params.contourBands > 0) {
+                    p.stroke(255, 40);
+                    p.strokeWeight(1);
+
+                    const bandHeight = p.height / params.contourBands;
+                    for (let b = 1; b < params.contourBands; b++) {
+                        const bandY = b * bandHeight;
+                        p.line(0, bandY, p.width, bandY);
+                    }
+                }
+
+                if (params.ridgeSpacing > 0 && params.ridgeStrength > 0) {
+                    p.strokeWeight(params.lineWidth * 0.6);
+                    p.stroke(255, 60);
+
+                    for (let x = 0; x < p.width; x += Math.max(5, params.ridgeSpacing * 8)) {
+                        for (let y = 0; y < p.height; y += Math.max(10, params.ridgeSpacing * 15)) {
+                            const topoVal = topoData[x] && topoData[x][y] ? topoData[x][y] : 0;
+                            if (Math.abs(topoVal - 0.5) < 0.12) {
+                                p.line(x - 3, y, x + 3, y);
+                            }
+                        }
+                    }
+                }
+
+                p.stroke(255);
+                p.noLoop();
+            };
+
+            p.windowResized = function() {
+                const container = document.getElementById('canvas-container');
+                if (container && p.windowWidth > 300) {
+                    let w = container.clientWidth;
+                    let h = Math.round(w / 16 * 9);
+
+                    if (h > container.clientHeight) {
+                        h = container.clientHeight;
+                        w = Math.round(h / 9 * 16);
+                    }
+
+                    p.resizeCanvas(w, h);
+                    p.redraw();
+                }
+            };
+        }
+
+        const p5Instance = new p5(sketch);
+
+        const controls = ['lineCount', 'amplitude', 'frequency', 'complexity', 'lineWidth',
+                         'ridgeStrength', 'octaves', 'lacunarity', 'persistence',
+                         'perspectiveTilt', 'radialDistort', 'contourBands', 'ridgeSpacing',
+                         'featureCount', 'featureStrength', 'featureRadius', 'featureSharpness',
+                         'featureHeight', 'shapeVariety', 'featureScale', 'shapeProminence',
+                         'shapeUniformity', 'featureOffsetX', 'featureOffsetY'];
+
+        controls.forEach(control => {
+            const element = document.getElementById(control);
+            element.addEventListener('input', (e) => {
+                params[control] = parseFloat(e.target.value);
+                const displayVal = parseFloat(e.target.value).toFixed(2);
+                document.getElementById(control + 'Val').textContent = displayVal;
+                p5Instance.redraw();
+            });
+        });
+
+        document.getElementById('seed').addEventListener('input', (e) => {
+            params.seed = parseInt(e.target.value);
+            p5Instance.redraw();
+        });
+
+        function randomizeSeed() {
+            params.seed = Math.floor(Math.random() * 1000000);
+            params.amplitude = Math.random() * 60 - 30;
+            params.frequency = 0.005 + Math.random() * 0.045;
+            params.complexity = Math.random() * 3 - 1.5;
+            params.featureCount = Math.floor(Math.random() * 8);
+            params.featureHeight = Math.random() * 12 - 6;
+            params.featureRadius = 0.08 + Math.random() * 0.4;
+            params.featureStrength = Math.random() * 2.5 - 1.5;
+            params.shapeVariety = Math.random();
+            params.shapeUniformity = Math.random();
+            params.featureScale = 0.5 + Math.random() * 3;
+            params.shapeProminence = Math.random() * 2;
+            params.octaves = Math.floor(Math.random() * 5);
+            params.ridgeStrength = Math.random();
+            params.ridgeSpacing = Math.random() * 3 - 1.5;
+
+            const controls = ['seed', 'amplitude', 'frequency', 'complexity',
+                             'featureCount', 'featureHeight', 'featureRadius', 'featureStrength',
+                             'shapeVariety', 'shapeUniformity', 'featureScale', 'shapeProminence',
+                             'octaves', 'ridgeStrength', 'ridgeSpacing'];
+
+            controls.forEach(control => {
+                const element = document.getElementById(control);
+                if (element) {
+                    element.value = params[control];
+                    const displayVal = parseFloat(params[control]).toFixed(2);
+                    const valElement = document.getElementById(control + 'Val');
+                    if (valElement) {
+                        valElement.textContent = displayVal;
+                    }
+                }
+            });
+
+            p5Instance.redraw();
+        }
+
+        function resetToDefaults() {
+            const defaults = {
+                lineCount: 45,
+                amplitude: 0,
+                frequency: 0.015,
+                complexity: 0,
+                lineWidth: 1.5,
+                seed: 42,
+                ridgeStrength: 0,
+                octaves: 0,
+                lacunarity: 2.1,
+                persistence: 0.55,
+                perspectiveTilt: 0,
+                radialDistort: 0,
+                contourBands: 0,
+                ridgeSpacing: 0,
+                featureCount: 0,
+                featureStrength: 0.8,
+                featureRadius: 0.15,
+                featureSharpness: 2,
+                featureHeight: 1,
+                shapeVariety: 1,
+                featureScale: 1,
+                shapeProminence: 1,
+                shapeUniformity: 0.5,
+                featureOffsetX: 0,
+                featureOffsetY: 0
+            };
+
+            Object.assign(params, defaults);
+
+            const controls = ['lineCount', 'amplitude', 'frequency', 'complexity', 'lineWidth',
+                             'ridgeStrength', 'octaves', 'lacunarity', 'persistence',
+                             'perspectiveTilt', 'radialDistort', 'contourBands', 'ridgeSpacing',
+                             'featureCount', 'featureStrength', 'featureRadius', 'featureSharpness',
+                             'featureHeight', 'shapeVariety', 'featureScale', 'shapeProminence',
+                             'shapeUniformity', 'featureOffsetX', 'featureOffsetY'];
+
+            controls.forEach(control => {
+                const element = document.getElementById(control);
+                element.value = defaults[control];
+                const displayVal = parseFloat(defaults[control]).toFixed(2);
+                document.getElementById(control + 'Val').textContent = displayVal;
+            });
+
+            document.getElementById('seed').value = defaults.seed;
+
+            p5Instance.redraw();
+        }
+
+        function downloadPattern() {
+            const timestamp = new Date().getTime();
+            const filename = `line-pattern-${params.seed}-${timestamp}.png`;
+            p5Instance.saveCanvas(filename, 'png');
+        }
+
+        function downloadSVG() {
+            const width = p5Instance.width;
+            const height = p5Instance.height;
+            const seed = params.seed;
+
+            featurePositions = generateFeatures(params.featureCount, seed, params.shapeVariety, params.shapeUniformity);
+
+            let svgContent = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
+  <defs>
+    <style>
+      .pattern-line { stroke: white; stroke-width: ${params.lineWidth}; fill: none; }
+    </style>
+  </defs>
+  <rect width="${width}" height="${height}" fill="black"/>
+`;
+
+            const lineHeight = height / params.lineCount;
+
+            for (let i = 0; i < params.lineCount; i++) {
+                let baseY = i * lineHeight;
+                const lineProgress = i / params.lineCount;
+
+                if (params.featureCount > 0) {
+                    for (const feature of featurePositions) {
+                        const featureY = feature.y + params.featureOffsetY;
+                        const distFromFeature = Math.abs(lineProgress - featureY);
+                        const scaledRadius = Math.abs(params.featureRadius) * params.featureScale;
+                        if (distFromFeature < scaledRadius || scaledRadius < 0.01) {
+                            const influence = getFeatureInfluence(0.5, lineProgress, [feature], params.featureRadius, params.featureSharpness, params.featureHeight, params.shapeVariety, params.featureScale, params.shapeProminence, params.featureOffsetX, params.featureOffsetY);
+                            baseY += influence * params.featureStrength * lineHeight * 0.5;
+                        }
+                    }
+                }
+
+                let pathData = `M 0 ${baseY}`;
+
+                for (let x = 0; x <= width; x += 2) {
+                    let y = baseY;
+                    const normX = x / width;
+
+                    if (params.featureCount > 0) {
+                        const featureInfluence = getFeatureInfluence(normX, lineProgress, featurePositions, params.featureRadius, params.featureSharpness, params.featureHeight, params.shapeVariety, params.featureScale, params.shapeProminence, params.featureOffsetX, params.featureOffsetY);
+                        y += featureInfluence * params.featureStrength * 40;
+                    }
+
+                    if (params.octaves > 0) {
+                        const distortion = fbm(normX * 5, lineProgress * 3, seed, params.octaves, params.lacunarity, params.persistence);
+                        y += (distortion - 0.5) * params.amplitude * 2;
+                    }
+
+                    if (params.amplitude > 0) {
+                        const wave = Math.sin(x * params.frequency + i * params.complexity + seed) * params.amplitude;
+                        y += wave;
+                    }
+
+                    if (params.perspectiveTilt !== 0) {
+                        const tiltFactor = (lineProgress - 0.5) * (params.perspectiveTilt / 90);
+                        const tiltedX = x + tiltFactor * width * 0.2;
+                        pathData += ` L ${tiltedX} ${y}`;
+                    } else {
+                        pathData += ` L ${x} ${y}`;
+                    }
+                }
+
+                svgContent += `  <path class="pattern-line" d="${pathData}"/>\n`;
+            }
+
+            svgContent += `</svg>`;
+
+            const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            const timestamp = new Date().getTime();
+            link.download = `line-pattern-${params.seed}-${timestamp}.svg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
